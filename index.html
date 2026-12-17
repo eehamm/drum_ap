@@ -5,6 +5,8 @@
 <title>드럼 연습</title>
 <meta name="claude:search" content="초보 드러머를 위한 연습 앱의 1단계입니다. 메트로놈에 맞춰 기본 박자와 8비트 패턴을 따라 치고, 단계를 완료하면 다음 단계가 열립니다. 하이햇, 스네어, 킥 칸이 박자마다 하이라이트됩니다. 드럼 메트로놈, 드럼 연습 노트와 비슷합니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +53,21 @@ input[type=range]{width:100%;accent-color:var(--note);margin:2px 0 12px}
 .reset{background:none;border:0;color:var(--mute);font:13px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:6px 0}
 .auto{border-top:1px solid var(--line);padding-top:12px;margin-bottom:14px;font-size:14px}.ar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;color:var(--mute)}.ar input{width:64px;padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-align:center}.ai{margin-top:8px;font-weight:700;color:var(--ink)}
 .band{fill:transparent}.band.cur{fill:var(--accent);opacity:.3}.ln{stroke:var(--ink);stroke-width:1.2}.fl{fill:var(--ink)}.ts{font:900 26px "Noto Sans KR",sans-serif;fill:var(--ink);text-anchor:middle}.nh{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round}.fi{fill:var(--ink)}.sm{stroke:var(--ink);stroke-width:1.6;fill:none}.bm{stroke:var(--ink);stroke-width:4}text.cnt{fill:var(--mute);font-weight:700;font-size:15px;text-anchor:middle;font-family:inherit}text.cnt.beat{fill:var(--ink)}text.cnt.cur{fill:var(--accent)}.legend{font-size:12px;color:var(--mute);margin:8px 0 0}
+@media (orientation:landscape) and (max-height:520px){
+.wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-areas:"title ctl" "steps ctl" "score ctl" "later ctl";column-gap:14px;align-items:start;padding:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+h1{grid-area:title;font-size:16px;margin:0 0 6px}
+.steps{grid-area:steps;margin-bottom:8px}
+.sc{grid-area:score;margin-bottom:8px;padding:12px}
+.ctl{grid-area:ctl;position:sticky;top:8px;display:flex;flex-direction:column;margin:0;padding:12px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto}
+.ctl .row{order:-2;margin-bottom:10px}
+.ctl .bpm{order:-1;margin:0 0 6px;gap:10px}
+.ctl .bpm b{font-size:40px}
+.ctl .btn{min-height:56px;font-size:15px}
+.ctl .rb{width:52px;height:52px}
+.ctl input[type=range]{height:32px}
+.later{display:none}
+.reset{grid-area:later;justify-self:start}
+}
 .chip:focus-visible,.btn:focus-visible,.rb:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:420px){.grid{grid-template-columns:48px repeat(8,1fr);gap:4px}.bpm b{font-size:56px}}
 </style>
@@ -59,13 +76,13 @@ input[type=range]{width:100%;accent-color:var(--note);margin:2px 0 12px}
 <div class="wrap">
 <h1>드럼 연습</h1>
 <div class="steps" id="steps"></div>
-<div class="card">
+<div class="card sc">
 <h2 id="t"></h2>
 <p class="desc" id="d"></p>
 <div id="grid"></div>
 <p class="legend">x 하이햇(맨 윗줄 위) · ● 스네어(위에서 두 번째 칸) · ● 킥(맨 아래 칸) · 아래 숫자는 박자</p>
 </div>
-<div class="card">
+<div class="card ctl">
 <div class="bpm"><button class="rb" id="m" aria-label="BPM 줄이기">−</button><div><b id="bv">60</b><small>BPM</small></div><button class="rb" id="p" aria-label="BPM 올리기">+</button></div>
 <input type="range" id="sl" min="40" max="200" value="60" aria-label="BPM">
 <div class="opts">
