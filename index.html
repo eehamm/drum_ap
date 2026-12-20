@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><title>DRUM PRACTICE v16</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drum"><meta name="color-scheme" content="light dark"><title>DRUM PRACTICE v17</title>
 <meta name="claude:search" content="초보 드러머를 위한 드럼 연습 앱. 악보를 보며 메트로놈과 드럼 소리에 맞춰 8비트, 16비트, 셔플 패턴을 반복 연습합니다. 구간 반복, 속도 조절, 자동 BPM 상승을 지원하고 가로 화면에 맞춰져 있습니다.">
 <style>
 :root{--bg:#eef2f4;--panel:#fff;--ink:#172630;--muted:#64747e;--line:#d7e0e5;--accent:#e5ad25;--on:#235875;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
@@ -215,5 +215,22 @@ else if(g==='undo'){if(ed.isNew){lib[ci].patterns.splice(pi,1);pi=Math.max(0,pi-
 else if(g==='rm')delPat()}});
 $('shB').addEventListener('input',e=>{const id=e.target.id,p=cur(),v=e.target.value;if(!p||!$('eN'))return;if(id==='eN')p.name=v.trim()||'이름 없는 패턴';else if(id==='eB')p.recommendedBpm=Math.max(40,Math.min(220,+v||70));else if(id==='eD')p.difficulty=v;else if(id==='eY'){const y=ytId(v);if(!v.trim())p.song=null;else if(y)p.song={yt:y,url:v.trim(),bpm:p.song?p.song.bpm:100,offset:p.song?p.song.offset:0}}else return;save()});
 if(!localStorage.getItem('dp14')&&!localStorage.getItem('drum-practice-v13-library'))toast('저장된 데이터가 없어요. ⚙ → 백업 불러오기로 복원할 수 있어요');else if(S.bk&&Date.now()-S.bk>14*864e5)toast('백업한 지 '+Math.floor((Date.now()-S.bk)/864e5)+'일 지났어요');
+document.head.insertAdjacentHTML('beforeend',`<style>:root{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}@supports(height:100dvh){html,body{height:100dvh}}
+body.pt #score{grid-template-columns:minmax(0,1fr)}body.pt #desc{-webkit-line-clamp:1}body.pt .ctl{padding-bottom:6px}
+@media (orientation:landscape) and (max-height:560px){
+#app{display:grid;grid-template-columns:minmax(0,1fr) 232px;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"tp ct" "in ct" "yt ct" "sc ct" "md ct" "ch ct"}
+.top{grid-area:tp;padding:4px 8px 2px}.top .ib{min-height:38px;width:42px}.info{grid-area:in;padding:0 8px}#desc{display:none}.info .chip{min-height:26px}#ytw{grid-area:yt}#score{grid-area:sc;padding:4px 8px}.mid{grid-area:md}.chips{grid-area:ch;padding:2px 8px;gap:4px}.chip{min-height:32px}
+.ctl{grid-area:ct;border-top:0;border-left:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:center;overflow:auto;padding:8px 10px}
+#play{order:-1;grid-column:1/-1;width:auto;height:58px;border-radius:29px}#stop{order:9;grid-column:1/-1;width:auto;height:40px;border-radius:20px}.bw{grid-column:1/-1}.bb{height:42px;min-width:0}#bpm{font-size:30px}}</style>`);
+const mq=matchMedia('(orientation:portrait) and (max-width:600px)'),pc=()=>document.body.classList.toggle('pt',mq.matches);mq.addEventListener?mq.addEventListener('change',pc):mq.addListener(pc);pc();
+function goFS(){const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq){if(!document.fullscreenElement&&!document.webkitFullscreenElement){try{const r=rq.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}}else if(/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!S.fh){S.fh=1;save();toast('공유 버튼 → "홈 화면에 추가" 후 그 아이콘으로 열면 주소창 없는 전체화면이에요')}}
+$('play').addEventListener('click',goFS);
+async function loadRepo(force){try{const r=await fetch('patterns.json',{cache:'no-cache'});if(!r.ok)throw 0;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;if(!force&&S.rh===h)return;
+const d=JSON.parse(t),src=Array.isArray(d.library)?d.library:Array.isArray(d.categories)?d.categories:null;if(!src)throw 0;let n=0;
+src.forEach(c=>{const cn={id:String(c.id||'c'+Math.random().toString(36).slice(2,6)),name:String(c.name||'카테고리'),patterns:(c.patterns||[]).map(norm)},t2=lib.find(x=>x.id===cn.id);if(!t2){lib.push(cn);n+=cn.patterns.length;return}cn.patterns.forEach(p=>{const j=t2.patterns.findIndex(x=>x.id===p.id);j>=0?t2.patterns[j]=p:t2.patterns.push(p);n++})});
+S.rh=h;S.rt='마지막 불러오기: '+new Date().toLocaleString();save();render();toast('저장소 패턴 '+n+'개를 불러왔어요')}catch(e){if(force)toast('patterns.json을 찾지 못했어요. index.html과 같은 폴더에 올렸는지 확인하세요')}}
+const S3=setSheet;setSheet=function(){S3();$('shB').insertAdjacentHTML('beforeend','<h4>저장소 자동 로드</h4><div class="pl"><button data-act="pj">저장소용 patterns.json 저장</button><button data-act="rl">저장소 패턴 지금 불러오기</button></div><small>patterns.json을 index.html과 같은 폴더에 올리면 앱을 열 때마다 자동으로 읽어와요. '+(S.rt||'')+'</small>')};$('gear').onclick=setSheet;
+$('shB').addEventListener('click',e=>{const t=e.target.closest('button'),a=t&&t.dataset.act;if(a==='pj')dl('patterns.json',JSON.stringify({schema:'drum-practice-backup',version:2,app:'DRUM PRACTICE',exportedAt:new Date().toISOString(),library:lib}),'application/json');else if(a==='rl')loadRepo(true)});
+loadRepo();
 render()})();
 </script></body></html>
